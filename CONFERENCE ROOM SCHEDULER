@@ -1,0 +1,214 @@
+INTRODUCTION:
+      The “Conference Room Booking Scheduler” is a Java-based application developed using Object-Oriented Programming (OOP) principles.Its main goal is to manage the scheduling and booking of conference rooms in an organization.
+This project ensures that rooms are efficiently utilized and avoids double bookings by keeping track of room availability.Through this system, users can view available rooms, book them for specific time slots, and cancel bookings when necessary.The project demonstrates OOP concepts such as classes, objects, encapsulation, inheritance, abstraction, and polymorphism in a real-world scenario.
+
+OBJECTIVE:
+The primary objectives of this project are:
+	To design a simple and efficient conference room booking system.
+	To apply OOP principles for modular and reusable code design.
+	To allow users to view, book, and manage conference room schedules.
+	To prevent double bookings and maintain availability status.
+	To understand real-time problem solving using Java programming.
+
+SYSTEM REQUIREMENTS AND SETUP:
+	HARDWARE REQUIREMENT:
+•	Processor: Intel Core i3 or higher.
+•	RAM: Minimum 4 GB
+•	Storage: 100 MB free space.
+•	 Display: Minimum 1024×768 resolution
+
+	SOFTWARE REQUIREMENT:
+•	Operating System: Windows / macOS / Linux
+•	Programming Language: Java (JDK 8 or above)
+•	IDE: Eclipse / IntelliJ IDEA / NetBeans
+•	Optional Tools: GitHub for version control
+
+
+	SETUP STEPS:
+•	Install the Java JDK and configure environment variables.
+•	Create a new Java project in your IDE.
+•	Add source files (Room.java, Booking.java, Scheduler.java, Main.java).
+•	 Compile and run the project.    
+
+PROCEDURE:
+	Define Classes:
+Create classes for Room, Booking, Scheduler, and a Main driver class.
+Each class represents a real-world entity.
+	Encapsulate Data:
+Use private variables for data such as room name, capacity, and booking status.
+Access them using getter and setter methods.
+	Add Functionality:
+Implement methods to:
+•	Add rooms
+•	Check availability
+•	Book room
+•	Cancel rooms
+•	Display booking details
+
+	Integrate the Scheduler:
+The Scheduler class manages all rooms and bookings.
+It prevents double bookings and stores booking history.
+	Run and Test the Application:
+Compile the project and execute in the console.
+Input user data and verify if bookings and cancellations work as expected.
+
+
+FLOWCHART: 
+ 
+CODE:
+	ROOM.JAVA
+     public class Room {
+    private String roomName;
+    private int capacity;
+    private boolean isAvailable;
+    public Room(String roomName, int capacity) {
+        this.roomName = roomName;
+        this.capacity = capacity;
+        this.isAvailable = true;
+    }
+    public String getRoomName() { return roomName; }
+    public int getCapacity() { return capacity; }
+    public boolean isAvailable() { return isAvailable; }
+    public void bookRoom() { isAvailable = false; }
+    public void releaseRoom() { isAvailable = true; }
+    public void displayRoom() {
+        System.out.println("Room: " + roomName + " | Capacity: " + capacity + " | Available: " + isAvailable);
+    }
+}
+	BOOKING.JAVA
+         public class Booking {
+    private String bookedBy;
+    private Room room;
+    private String date;
+    private String time;
+
+    public Booking(String bookedBy, Room room, String date, String time) {
+        this.bookedBy = bookedBy;
+        this.room = room;
+        this.date = date;
+        this.time = time;
+    }
+
+    public Room getRoom() {
+        return room;
+    }
+
+    public void displayBooking() {
+        System.out.println("Booked by: " + bookedBy + 
+                           " | Room: " + room.getRoomName() +
+                           " | Date: " + date + " | Time: " + time);
+    }
+}
+	SCHEDULER.JAVA
+import java.util.*;
+
+public class Scheduler {
+    private List<Room> rooms = new ArrayList<>();
+    private List<Booking> bookings = new ArrayList<>();
+    public void addRoom(Room room) {
+        rooms.add(room);
+    }
+    public void showAvailableRooms() {
+        System.out.println("\n--- Available Rooms ---");
+        boolean available = false;
+        for (Room room : rooms) {
+            if (room.isAvailable()) {
+                room.displayRoom();
+                available = true;
+            }
+        }
+        if (!available) System.out.println("No rooms available!");
+    }
+    public void bookRoom(String name, String roomName, String date, String time) {
+        for (Room room : rooms) {
+            if (room.getRoomName().equalsIgnoreCase(roomName)) {
+                if (room.isAvailable()) {
+                    room.bookRoom();
+                    bookings.add(new Booking(name, room, date, time));
+                    System.out.println("\n✅ Room booked successfully!");
+                    return;
+                } else {
+                    System.out.println("\n❌ Room is already booked!");
+                    return;
+                }}}
+        System.out.println("\n❌ Room not found!");
+    }
+    public void cancelBooking(String roomName) {
+        for (Booking b : bookings) {
+            if (b.getRoom().getRoomName().equalsIgnoreCase(roomName)) {
+                b.getRoom().releaseRoom();
+                bookings.remove(b);
+                System.out.println("\n✅ Booking cancelled successfully!");
+                return;
+            } }
+        System.out.println("\n❌ No booking found for this room!");
+    }
+    public void showBookings() {
+        System.out.println("\n--- Current Bookings ---");
+        if (bookings.isEmpty()) {
+            System.out.println("No bookings yet.");
+        } else {
+            for (Booking b : bookings) {
+                b.displayBooking();
+            }}}}
+
+	MAIN.JAVA
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        Scheduler scheduler = new Scheduler();
+        scheduler.addRoom(new Room("A101", 10));
+        scheduler.addRoom(new Room("B201", 20));
+        scheduler.addRoom(new Room("C301", 15));
+        while (true) {
+            System.out.println("\n==== Conference Room Scheduler ====");
+            System.out.println("1. View Available Rooms");
+            System.out.println("2. Book Room");
+            System.out.println("3. Cancel Booking");
+            System.out.println("4. View Bookings");
+            System.out.println("5. Exit");
+            System.out.print("Enter your choice: ");
+            int choice = sc.nextInt();
+            sc.nextLine();
+            switch (choice) {
+                case 1:
+                    scheduler.showAvailableRooms();
+                    break;
+                case 2:
+                    System.out.print("Enter Name: ");
+                    String name = sc.nextLine();
+                    System.out.print("Enter Room Name: ");
+                    String roomName = sc.nextLine();
+                    System.out.print("Enter Date (DD-MM-YYYY): ");
+                    String date = sc.nextLine();
+                    System.out.print("Enter Time (e.g. 10:00 AM): ");
+                    String time = sc.nextLine();
+                    scheduler.bookRoom(name, roomName, date, time);
+                    break;
+                case 3:
+                    System.out.print("Enter Room Name to Cancel Booking: ");
+                    String cancelRoom = sc.nextLine();
+                    scheduler.cancelBooking(cancelRoom);
+                    break;
+
+                case 4:
+                    scheduler.showBookings();
+                    break;
+                case 5:
+                    System.out.println("Thank you! Exiting...");
+                    return;
+                default:
+                    System.out.println("Invalid choice! Try again.");
+            }
+        }
+    }
+}
+
+ 
+      
+
+
+
+
